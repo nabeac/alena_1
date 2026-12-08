@@ -1,0 +1,113 @@
+{% extends 'core/base_core.html' %}
+{% block title %}داشبورد | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-grid-1x2-fill text-primary"></i> داشبورد
+  </h1>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">تعداد محصولات</div>
+        <div class="stat-value">{{ products_count }}</div>
+      </div>
+      <div class="stat-icon blue"><i class="bi bi-box"></i></div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">انبارها</div>
+        <div class="stat-value">{{ warehouses_count }}</div>
+      </div>
+      <div class="stat-icon green"><i class="bi bi-building"></i></div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">موجودی کم</div>
+        <div class="stat-value text-warning">{{ low_stock_products_count }}</div>
+      </div>
+      <div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+    </div>
+  </div>
+
+  <div class="col-md-6 col-lg-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">ناموجود</div>
+        <div class="stat-value text-danger">{{ out_of_stock_products_count }}</div>
+      </div>
+      <div class="stat-icon red"><i class="bi bi-x-circle"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="section-title mb-0">
+      <i class="bi bi-clock-history"></i> تراکنش‌های اخیر
+    </div>
+    <a href="{% url 'core:transaction_list' %}" class="btn btn-sm btn-light-white">
+      همه تراکنش‌ها <i class="bi bi-chevron-left"></i>
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>محصول</th>
+          <th>نوع</th>
+          <th>مقدار</th>
+          <th>بخش</th>
+          <th>کاربر</th>
+          <th>تاریخ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in recent_transactions %}
+          <tr>
+            <td class="fw-bold">{{ tx.product.name }}</td>
+            <td>
+              {% if tx.transaction_type == 'in' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">ورود</span>
+              {% elif tx.transaction_type == 'out' %}
+                <span class="badge-stock bg-danger bg-opacity-10 text-danger">خروج</span>
+              {% elif tx.transaction_type == 'transfer_in' %}
+                <span class="badge-stock bg-info bg-opacity-10 text-info">انتقال ورود</span>
+              {% elif tx.transaction_type == 'transfer_out' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">انتقال خروج</span>
+              {% elif tx.transaction_type == 'reverse' %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">برگشت</span>
+              {% else %}
+                <span class="badge-stock bg-light text-dark">{{ tx.get_transaction_type_display }}</span>
+              {% endif %}
+            </td>
+            <td class="{% if tx.quantity < 0 %}text-danger{% else %}text-success{% endif %} fw-bold">
+              {{ tx.quantity }}
+            </td>
+            <td>{{ tx.warehouse_section }}</td>
+            <td>{{ tx.created_by.username|default:"—" }}</td>
+            <td class="text-muted small">{{ tx.created|date:"Y/m/d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+              هنوز هیچ تراکنشی ثبت نشده است.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

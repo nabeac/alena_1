@@ -1,0 +1,93 @@
+{% extends 'core/base_core.html' %}
+{% block title %}بخش‌های {{ warehouse.name }} | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-grid-3x3-gap text-primary"></i>
+    بخش‌های «{{ warehouse.name }}»
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'core:warehouse_list' %}" class="btn btn-light-white">
+      <i class="bi bi-arrow-right"></i> بازگشت به انبارها
+    </a>
+    <a href="{% url 'core:warehouse_section_create' warehouse.id %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg"></i> بخش جدید
+    </a>
+  </div>
+</div>
+
+<div class="alert alert-light border d-flex align-items-center gap-2 mb-4">
+  <i class="bi bi-building text-primary"></i>
+  انبار:
+  <strong>{{ warehouse.name }}</strong>
+  <span class="text-muted">(کد: {{ warehouse.code }})</span>
+</div>
+
+<div class="section-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>نام بخش</th>
+          <th>کد</th>
+          <th>تعداد اقلام</th>
+          <th>اصلی</th>
+          <th>وضعیت</th>
+          <th class="text-end">عملیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for section in sections %}
+          <tr>
+            <td class="fw-bold">{{ section.name }}</td>
+            <td class="text-muted small">{{ section.code }}</td>
+            <td>
+              <span class="badge-stock bg-primary bg-opacity-10 text-primary">
+                {{ section.inventory_sections.count }} قلم
+              </span>
+            </td>
+            <td>
+              {% if section.is_primary %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">
+                  <i class="bi bi-star-fill"></i> اصلی
+                </span>
+              {% else %}
+                <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if section.is_active %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">فعال</span>
+              {% else %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">غیرفعال</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'core:warehouse_section_update' section.id %}"
+                 class="btn btn-sm btn-light-white" title="ویرایش">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="{% url 'core:warehouse_section_delete' section.id %}" class="d-inline"
+                    onsubmit="return confirm('بخش «{{ section.name }}» حذف شود؟');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-light-white text-danger" title="حذف">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              هنوز بخشی در این انبار تعریف نشده است.
+              <a href="{% url 'core:warehouse_section_create' warehouse.id %}">اولین بخش را بساز</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

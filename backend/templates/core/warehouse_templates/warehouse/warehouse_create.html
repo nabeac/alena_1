@@ -1,0 +1,42 @@
+{% extends 'core/base_core.html' %}
+{% block title %}انبار جدید | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-plus-circle text-primary"></i> انبار جدید
+  </h1>
+  <a href="{% url 'core:warehouse_list' %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-building"></i> مشخصات انبار
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+          {% include 'core/inc/form_field.html' with field=field %}
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-actions">
+          <a href="{% url 'core:warehouse_list' %}" class="btn btn-light-white">انصراف</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> ذخیره
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

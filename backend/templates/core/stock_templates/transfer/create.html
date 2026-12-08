@@ -1,0 +1,17 @@
+{% extends 'core/base_core.html' %}
+{% block title %}انتقال جدید | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-plus-circle text-primary"></i> انتقال جدید
+  </h1>
+  <a href="{% url 'core:transfer_list' %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت
+  </a>
+</div>
+
+<div class="section-card">
+  {% include 'core/stock_templates/transfer/_form.html' %}
+</div>
+{% endblock %}

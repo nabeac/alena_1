@@ -1,0 +1,116 @@
+{% extends 'core/base_core.html' %}
+{% block title %}گزارش انتقال‌ها | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-arrow-left-right text-primary"></i> گزارش انتقال‌ها
+  </h1>
+</div>
+
+<div class="section-card">
+  <form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-2">
+      <label class="form-label">از بخش</label>
+      <select name="from_section" class="form-select">
+        <option value="">همه</option>
+        {% for s in sections %}
+          <option value="{{ s.id }}" {% if filters.from_section == s.id|stringformat:"s" %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">به بخش</label>
+      <select name="to_section" class="form-select">
+        <option value="">همه</option>
+        {% for s in sections %}
+          <option value="{{ s.id }}" {% if filters.to_section == s.id|stringformat:"s" %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">وضعیت</label>
+      <select name="status" class="form-select">
+        <option value="">همه</option>
+        <option value="d" {% if filters.status == 'd' %}selected{% endif %}>پیش‌نویس</option>
+        <option value="p" {% if filters.status == 'p' %}selected{% endif %}>ثبت‌شده</option>
+        <option value="c" {% if filters.status == 'c' %}selected{% endif %}>لغو شده</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">از تاریخ</label>
+      <input type="date" name="from_date" class="form-control" value="{{ filters.from_date|default:'' }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">تا تاریخ</label>
+      <input type="date" name="to_date" class="form-control" value="{{ filters.to_date|default:'' }}">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> فیلتر</button>
+      <a href="{% url 'core:report_transfer' %}" class="btn btn-light-white" title="پاک"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>مبدا</th>
+          <th>مقصد</th>
+          <th>آیتم‌ها</th>
+          <th>وضعیت</th>
+          <th>توضیحات</th>
+          <th>تاریخ</th>
+          <th class="text-end">جزئیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td class="fw-bold text-muted">#{{ doc.id }}</td>
+            <td class="small">
+              <i class="bi bi-box-arrow-up text-danger"></i>
+              {{ doc.from_section }}
+            </td>
+            <td class="small">
+              <i class="bi bi-box-arrow-in-down text-success"></i>
+              {{ doc.to_section }}
+            </td>
+            <td class="small">
+              {% for item in doc.items.all %}
+                <span class="badge-stock bg-light text-dark">{{ item.product.name }} × {{ item.quantity }}</span>
+              {% empty %}
+                <span class="text-muted">—</span>
+              {% endfor %}
+            </td>
+            <td>
+              {% if doc.status == 'd' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">پیش‌نویس</span>
+              {% elif doc.status == 'p' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">ثبت‌شده</span>
+              {% else %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">لغو شده</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">{{ doc.description|default:"—"|truncatechars:50 }}</td>
+            <td class="small text-muted">{{ doc.created|date:"Y/m/d H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'core:transfer_detail' doc.id %}" class="btn btn-sm btn-light-white">
+                <i class="bi bi-eye"></i>
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              انتقالی با این فیلترها یافت نشد.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

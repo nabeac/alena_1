@@ -1,0 +1,199 @@
+{% extends 'core/base_core.html' %}
+{% block title %}سند #{{ document.id }} | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-file-earmark-text text-primary"></i> سند #{{ document.id }}
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'core:inout_list' %}" class="btn btn-light-white">
+      <i class="bi bi-arrow-right"></i> بازگشت
+    </a>
+    {% if can_edit %}
+      <a href="{% url 'core:inout_update' document.id %}" class="btn btn-light-white">
+        <i class="bi bi-pencil"></i> ویرایش
+      </a>
+    {% endif %}
+    {% if can_post %}
+      <form method="post" action="{% url 'core:inout_post' document.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success"
+                onclick="return confirm('سند ثبت نهایی شود؟ موجودی تغییر می‌کند.');">
+          <i class="bi bi-check2-circle"></i> ثبت نهایی
+        </button>
+      </form>
+    {% endif %}
+    {% if can_cancel %}
+      <form method="post" action="{% url 'core:inout_cancel' document.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"
+                onclick="return confirm('سند لغو شود؟ در صورت ثبت‌شدن، تراکنش معکوس ساخته می‌شود.');">
+          <i class="bi bi-x-circle"></i> لغو سند
+        </button>
+      </form>
+    {% endif %}
+    {% if document.status == 'd' %}
+      <form method="post" action="{% url 'core:inout_delete' document.id %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-danger"
+                onclick="return confirm('این پیش‌نویس حذف شود؟');">
+          <i class="bi bi-trash"></i> حذف
+        </button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">نوع سند</div>
+        <div class="stat-value fs-4">
+          {% if document.document_type == 'in' %}
+            <span class="text-success">ورود</span>
+          {% else %}
+            <span class="text-danger">خروج</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="stat-icon {% if document.document_type == 'in' %}green{% else %}red{% endif %}">
+        <i class="bi bi-arrow-{% if document.document_type == 'in' %}down{% else %}up{% endif %}-circle"></i>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">وضعیت</div>
+        <div class="stat-value fs-4">
+          {% if document.status == 'd' %}
+            <span class="text-warning">پیش‌نویس</span>
+          {% elif document.status == 'p' %}
+            <span class="text-success">ثبت‌شده</span>
+          {% else %}
+            <span class="text-secondary">لغو شده</span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="stat-icon blue"><i class="bi bi-info-circle"></i></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">تعداد آیتم</div>
+        <div class="stat-value">{{ items|length }}</div>
+      </div>
+      <div class="stat-icon orange"><i class="bi bi-list-check"></i></div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">تاریخ</div>
+        <div class="stat-value fs-6">{{ document.created|date:"Y/m/d H:i" }}</div>
+      </div>
+      <div class="stat-icon blue"><i class="bi bi-calendar"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-list-check"></i> آیتم‌های سند
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>محصول</th>
+              <th>تعداد</th>
+              <th>واحد</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td class="fw-bold">{{ item.product.name }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.product.unit.name }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-muted py-3">آیتمی ندارد.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if document.description %}
+        <hr>
+        <div class="text-muted small">
+          <i class="bi bi-chat-left-text"></i>
+          <strong>توضیحات:</strong>
+          {{ document.description }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-clock-history"></i> تراکنش‌های مرتبط
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>نوع</th>
+              <th>محصول</th>
+              <th>مقدار</th>
+              <th>بخش</th>
+              <th>کاربر</th>
+              <th>تاریخ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tx in transactions %}
+              <tr>
+                <td>
+                  {% if tx.transaction_type == 'in' %}
+                    <span class="badge-stock bg-success bg-opacity-10 text-success">ورود</span>
+                  {% elif tx.transaction_type == 'out' %}
+                    <span class="badge-stock bg-danger bg-opacity-10 text-danger">خروج</span>
+                  {% else %}
+                    <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">{{ tx.get_transaction_type_display }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ tx.product.name }}</td>
+                <td class="{% if tx.quantity < 0 %}text-danger{% else %}text-success{% endif %} fw-bold">{{ tx.quantity }}</td>
+                <td class="small text-muted">{{ tx.warehouse_section }}</td>
+                <td>{{ tx.created_by.username|default:"—" }}</td>
+                <td class="small text-muted">{{ tx.created|date:"Y/m/d H:i" }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center text-muted py-3">هنوز تراکنشی ثبت نشده است.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-building"></i> مقصد
+      </div>
+      <dl class="row mb-0">
+        <dt class="col-5 text-muted small">انبار</dt>
+        <dd class="col-7">{{ document.warehouse_section.warehouse.name }}</dd>
+        <dt class="col-5 text-muted small">بخش</dt>
+        <dd class="col-7 mb-0">{{ document.warehouse_section.name }}</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+{% endblock %}

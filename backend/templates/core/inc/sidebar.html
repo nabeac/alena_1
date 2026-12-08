@@ -1,0 +1,45 @@
+{% with name=request.resolver_match.url_name|default:'' %}
+<aside class="nab-sidebar" id="nabSidebar">
+  <div class="sidebar-logo">
+    <i class="bi bi-box-seam"></i> NabWare
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'core:dashboard' %}" class="nav-link {% if name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i> داشبورد
+    </a>
+    <a href="{% url 'core:product_list' %}" class="nav-link {% if 'product' in name and 'inventory' not in name %}active{% endif %}">
+      <i class="bi bi-box"></i> محصولات
+    </a>
+    <a href="{% url 'core:category_list' %}" class="nav-link {% if 'category' in name %}active{% endif %}">
+      <i class="bi bi-tags"></i> دسته‌بندی‌ها
+    </a>
+    <a href="{% url 'core:unit_list' %}" class="nav-link {% if 'unit' in name %}active{% endif %}">
+      <i class="bi bi-rulers"></i> واحدها
+    </a>
+    <a href="{% url 'core:warehouse_list' %}" class="nav-link {% if 'warehouse' in name or 'section' in name %}active{% endif %}">
+      <i class="bi bi-building"></i> انبارها
+    </a>
+    <a href="{% url 'core:inventory_list' %}" class="nav-link {% if name == 'inventory_list' or name == 'product_inventory' %}active{% endif %}">
+      <i class="bi bi-clipboard-data"></i> موجودی
+    </a>
+    <a href="{% url 'core:inout_list' %}" class="nav-link {% if 'inout' in name %}active{% endif %}">
+      <i class="bi bi-arrow-down-up"></i> ورود / خروج
+    </a>
+    <a href="{% url 'core:transfer_list' %}" class="nav-link {% if 'transfer' in name %}active{% endif %}">
+      <i class="bi bi-arrow-left-right"></i> انتقال
+    </a>
+    <a href="{% url 'core:transaction_list' %}" class="nav-link {% if 'transaction' in name %}active{% endif %}">
+      <i class="bi bi-cash-stack"></i> تراکنش‌ها
+    </a>
+    <a href="{% url 'core:report_inout' %}" class="nav-link {% if 'report' in name %}active{% endif %}">
+      <i class="bi bi-file-earmark-bar-graph"></i> گزارشات
+    </a>
+    <a href="{% url 'core:import_products' %}" class="nav-link {% if 'import' in name %}active{% endif %}">
+      <i class="bi bi-upload"></i> ایمپورت اکسل
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <small>نسخه ۱.۰.۰</small>
+  </div>
+</aside>
+{% endwith %}

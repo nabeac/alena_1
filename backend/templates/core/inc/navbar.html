@@ -1,0 +1,23 @@
+<header class="nab-navbar">
+  <button class="navbar-toggler-sidebar" id="sidebarToggle" aria-label="منو">
+    <i class="bi bi-list"></i>
+  </button>
+
+  <form class="search-box" method="get">
+    <i class="bi bi-search"></i>
+    <input type="search" name="q" class="form-control" placeholder="جستجو..." value="{{ request.GET.q|default:'' }}">
+  </form>
+
+  <div class="navbar-actions">
+    {% if request.user.is_authenticated %}
+      <a href="{% url 'account:profile' %}" class="user-avatar" title="{{ request.user.username }}">
+        {{ request.user.username|slice:":2"|upper }}
+      </a>
+      <a href="{% url 'account:logout' %}" class="btn-icon" title="خروج">
+        <i class="bi bi-box-arrow-left"></i>
+      </a>
+    {% else %}
+      <a href="{% url 'account:login' %}" class="btn btn-primary btn-sm">ورود</a>
+    {% endif %}
+  </div>
+</header>

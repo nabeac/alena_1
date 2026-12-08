@@ -1,0 +1,104 @@
+{% extends 'core/base_core.html' %}
+{% block title %}موجودی | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-clipboard-data text-primary"></i> موجودی
+  </h1>
+  <a href="{% url 'core:inventory_export' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}"
+     class="btn btn-success">
+    <i class="bi bi-download"></i> خروجی اکسل
+  </a>
+</div>
+
+<div class="section-card">
+  <form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-4">
+      <label class="form-label">جستجو</label>
+      <input type="search" name="q" class="form-control" placeholder="نام، کد یا بارکد محصول..." value="{{ filters.q|default:'' }}">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">انبار</label>
+      <select name="warehouse" class="form-select">
+        <option value="">همه</option>
+        {% for w in warehouses %}
+          <option value="{{ w.id }}" {% if filters.warehouse == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">دسته‌بندی</label>
+      <select name="category" class="form-select">
+        <option value="">همه</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">وضعیت</label>
+      <select name="status" class="form-select">
+        <option value="">همه</option>
+        <option value="in" {% if filters.status == 'in' %}selected{% endif %}>موجود</option>
+        <option value="low" {% if filters.status == 'low' %}selected{% endif %}>موجودی کم</option>
+        <option value="out" {% if filters.status == 'out' %}selected{% endif %}>ناموجود</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> فیلتر</button>
+      <a href="{% url 'core:inventory_list' %}" class="btn btn-light-white" title="پاک کردن"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>محصول</th>
+          <th>کد</th>
+          <th>دسته‌بندی</th>
+          <th>انبار</th>
+          <th>بخش</th>
+          <th>موجودی</th>
+          <th>حداقل</th>
+          <th>وضعیت</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for inv in sections %}
+          <tr>
+            <td class="fw-bold">
+              <a href="{% url 'core:product_inventory' inv.product.id %}" class="text-decoration-none">
+                {{ inv.product.name }}
+              </a>
+            </td>
+            <td class="text-muted small">{{ inv.product.code }}</td>
+            <td>{{ inv.product.category.title }}</td>
+            <td>{{ inv.warehouse_section.warehouse.name }}</td>
+            <td>{{ inv.warehouse_section.name }}</td>
+            <td class="fw-bold">{{ inv.quantity }} <small class="text-muted">{{ inv.product.unit.name }}</small></td>
+            <td class="text-muted">{{ inv.product.min_stock }}</td>
+            <td>
+              {% if inv.status == 'in' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">موجود</span>
+              {% elif inv.status == 'low' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">موجودی کم</span>
+              {% else %}
+                <span class="badge-stock bg-danger bg-opacity-10 text-danger">ناموجود</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              موجودی‌ای یافت نشد. برای شروع، سند ورود ثبت کنید.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

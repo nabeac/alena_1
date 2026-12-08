@@ -1,0 +1,72 @@
+{% extends 'core/base_core.html' %}
+{% block title %}دسته‌بندی‌ها | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-tags text-primary"></i> دسته‌بندی‌ها
+  </h1>
+  <a href="{% url 'core:category_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> دسته‌بندی جدید
+  </a>
+</div>
+
+<div class="section-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>عنوان</th>
+          <th>والد</th>
+          <th>توضیحات</th>
+          <th>تعداد محصولات</th>
+          <th>وضعیت</th>
+          <th class="text-end">عملیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td class="fw-bold">
+              {% if category.sub_cat %}
+                <span class="text-muted small">{{ category.sub_cat.title }} /</span>
+              {% endif %}
+              {{ category.title }}
+            </td>
+            <td class="text-muted small">{{ category.sub_cat.title|default:"—" }}</td>
+            <td class="text-muted small">{{ category.description|default:"—"|truncatechars:50 }}</td>
+            <td><span class="badge-stock bg-primary bg-opacity-10 text-primary">{{ category.products.count }} محصول</span></td>
+            <td>
+              {% if category.is_active %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">فعال</span>
+              {% else %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">غیرفعال</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'core:category_update' category.id %}" class="btn btn-sm btn-light-white" title="ویرایش">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <form method="post" action="{% url 'core:category_delete' category.id %}" class="d-inline"
+                    onsubmit="return confirm('دسته‌بندی «{{ category.title }}» حذف شود؟');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-light-white text-danger" title="حذف">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              هنوز دسته‌بندی تعریف نشده است.
+              <a href="{% url 'core:category_create' %}">اولین دسته‌بندی را بساز</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'core/base_core.html' %}
+{% block title %}تراکنش‌ها | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-cash-stack text-primary"></i> تراکنش‌ها
+  </h1>
+</div>
+
+<div class="section-card">
+  <form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-2">
+      <label class="form-label">انبار</label>
+      <select name="warehouse" class="form-select">
+        <option value="">همه</option>
+        {% for w in warehouses %}
+          <option value="{{ w.id }}" {% if filters.warehouse == w.id|stringformat:"s" %}selected{% endif %}>{{ w.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">بخش</label>
+      <select name="section" class="form-select">
+        <option value="">همه</option>
+        {% for s in sections %}
+          <option value="{{ s.id }}" {% if filters.section == s.id|stringformat:"s" %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">دسته‌بندی</label>
+      <select name="category" class="form-select">
+        <option value="">همه</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if filters.category == c.id|stringformat:"s" %}selected{% endif %}>{{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">نوع</label>
+      <select name="transaction_type" class="form-select">
+        <option value="">همه</option>
+        <option value="in" {% if filters.transaction_type == 'in' %}selected{% endif %}>ورود</option>
+        <option value="out" {% if filters.transaction_type == 'out' %}selected{% endif %}>خروج</option>
+        <option value="transfer_in" {% if filters.transaction_type == 'transfer_in' %}selected{% endif %}>انتقال ورود</option>
+        <option value="transfer_out" {% if filters.transaction_type == 'transfer_out' %}selected{% endif %}>انتقال خروج</option>
+        <option value="reverse" {% if filters.transaction_type == 'reverse' %}selected{% endif %}>برگشت</option>
+      </select>
+    </div>
+    <div class="col-md-1">
+      <label class="form-label">از</label>
+      <input type="date" name="from_date" class="form-control" value="{{ filters.from_date|default:'' }}">
+    </div>
+    <div class="col-md-1">
+      <label class="form-label">تا</label>
+      <input type="date" name="to_date" class="form-control" value="{{ filters.to_date|default:'' }}">
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> فیلتر</button>
+      <a href="{% url 'core:transaction_list' %}" class="btn btn-light-white" title="پاک"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>تاریخ</th>
+          <th>نوع</th>
+          <th>محصول</th>
+          <th>مقدار</th>
+          <th>انبار / بخش</th>
+          <th>کاربر</th>
+          <th>سند</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td class="text-muted small">{{ tx.created|date:"Y/m/d H:i" }}</td>
+            <td>
+              {% if tx.transaction_type == 'in' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success"><i class="bi bi-arrow-down-circle"></i> ورود</span>
+              {% elif tx.transaction_type == 'out' %}
+                <span class="badge-stock bg-danger bg-opacity-10 text-danger"><i class="bi bi-arrow-up-circle"></i> خروج</span>
+              {% elif tx.transaction_type == 'transfer_in' %}
+                <span class="badge-stock bg-info bg-opacity-10 text-info">انتقال (ورود)</span>
+              {% elif tx.transaction_type == 'transfer_out' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">انتقال (خروج)</span>
+              {% elif tx.transaction_type == 'reverse' %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">برگشت</span>
+              {% else %}
+                <span class="badge-stock bg-light text-dark">{{ tx.get_transaction_type_display }}</span>
+              {% endif %}
+            </td>
+            <td class="fw-bold">{{ tx.product.name }}</td>
+            <td class="fw-bold {% if tx.quantity < 0 %}text-danger{% else %}text-success{% endif %}">
+              {% if tx.quantity > 0 %}+{% endif %}{{ tx.quantity }}
+            </td>
+            <td class="small">
+              {{ tx.warehouse_section.warehouse.name }}
+              <span class="text-muted">/</span>
+              {{ tx.warehouse_section.name }}
+            </td>
+            <td>{{ tx.created_by.username|default:"—" }}</td>
+            <td>
+              {% if tx.in_out_document %}
+                <a href="{% url 'core:inout_detail' tx.in_out_document.id %}" class="badge-stock bg-primary bg-opacity-10 text-primary text-decoration-none">
+                  #{{ tx.in_out_document.id }}
+                </a>
+              {% elif tx.transfer_document %}
+                <a href="{% url 'core:transfer_detail' tx.transfer_document.id %}" class="badge-stock bg-primary bg-opacity-10 text-primary text-decoration-none">
+                  #{{ tx.transfer_document.id }}
+                </a>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              تراکنشی با این فیلترها یافت نشد.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

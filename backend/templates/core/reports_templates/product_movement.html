@@ -1,0 +1,101 @@
+{% extends 'core/base_core.html' %}
+{% block title %}گردش {{ product.name }} | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-clock-history text-primary"></i> گردش محصول «{{ product.name }}»
+  </h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'core:inventory_list' %}" class="btn btn-light-white">
+      <i class="bi bi-arrow-right"></i> بازگشت به موجودی
+    </a>
+    <a href="{% url 'core:product_inventory' product.id %}" class="btn btn-light-white">
+      <i class="bi bi-box"></i> موجودی این محصول
+    </a>
+  </div>
+</div>
+
+<div class="section-card">
+  <form method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-4">
+      <label class="form-label">از تاریخ</label>
+      <input type="date" name="from_date" class="form-control" value="{{ filters.from_date|default:'' }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">تا تاریخ</label>
+      <input type="date" name="to_date" class="form-control" value="{{ filters.to_date|default:'' }}">
+    </div>
+    <div class="col-md-4 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> فیلتر</button>
+      <a href="{% url 'core:report_product_movement' product.id %}" class="btn btn-light-white" title="پاک"><i class="bi bi-x-lg"></i></a>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>تاریخ</th>
+          <th>نوع</th>
+          <th>مقدار</th>
+          <th>انبار / بخش</th>
+          <th>کاربر</th>
+          <th>سند</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tx in transactions %}
+          <tr>
+            <td class="text-muted small">{{ tx.created|date:"Y/m/d H:i" }}</td>
+            <td>
+              {% if tx.transaction_type == 'in' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">ورود</span>
+              {% elif tx.transaction_type == 'out' %}
+                <span class="badge-stock bg-danger bg-opacity-10 text-danger">خروج</span>
+              {% elif tx.transaction_type == 'transfer_in' %}
+                <span class="badge-stock bg-info bg-opacity-10 text-info">انتقال (ورود)</span>
+              {% elif tx.transaction_type == 'transfer_out' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">انتقال (خروج)</span>
+              {% elif tx.transaction_type == 'reverse' %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">برگشت</span>
+              {% else %}
+                <span class="badge-stock bg-light text-dark">{{ tx.get_transaction_type_display }}</span>
+              {% endif %}
+            </td>
+            <td class="fw-bold {% if tx.quantity < 0 %}text-danger{% else %}text-success{% endif %}">
+              {% if tx.quantity > 0 %}+{% endif %}{{ tx.quantity }}
+            </td>
+            <td class="small">
+              {{ tx.warehouse_section.warehouse.name }}
+              <span class="text-muted">/</span>
+              {{ tx.warehouse_section.name }}
+            </td>
+            <td>{{ tx.created_by.username|default:"—" }}</td>
+            <td>
+              {% if tx.in_out_document %}
+                <a href="{% url 'core:inout_detail' tx.in_out_document.id %}" class="badge-stock bg-primary bg-opacity-10 text-primary text-decoration-none">
+                  #{{ tx.in_out_document.id }}
+                </a>
+              {% elif tx.transfer_document %}
+                <a href="{% url 'core:transfer_detail' tx.transfer_document.id %}" class="badge-stock bg-primary bg-opacity-10 text-primary text-decoration-none">
+                  #{{ tx.transfer_document.id }}
+                </a>
+              {% else %}
+                <span class="text-muted">—</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              گردشی برای این محصول در این بازه ثبت نشده است.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+<form method="post" novalidate>
+  {% csrf_token %}
+
+  <div class="row">
+    <div class="col-md-6">
+      {% include 'core/inc/form_field.html' with field=form.document_type %}
+    </div>
+    <div class="col-md-6">
+      {% include 'core/inc/form_field.html' with field=form.warehouse_section %}
+    </div>
+    <div class="col-12">
+      {% include 'core/inc/form_field.html' with field=form.description %}
+    </div>
+  </div>
+
+  <hr class="my-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="section-title mb-0">
+      <i class="bi bi-list-check"></i> آیتم‌های سند
+    </div>
+    <button type="button" class="btn btn-sm btn-outline-primary" id="addItemBtn">
+      <i class="bi bi-plus-lg"></i> افزودن ردیف
+    </button>
+  </div>
+
+  {{ formset.management_form }}
+
+  {% if formset.non_form_errors %}
+    <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
+  {% endif %}
+
+  <div class="table-responsive">
+    <table class="table align-middle" id="itemsTable">
+      <thead>
+        <tr>
+          <th style="width:55%">محصول</th>
+          <th style="width:25%">تعداد</th>
+          <th style="width:10%">حذف</th>
+        </tr>
+      </thead>
+      <tbody id="formsetBody">
+        {% for item_form in formset %}
+          <tr class="formset-row">
+            <td>
+              {{ item_form.id }}
+              {{ item_form.product }}
+              {% if item_form.product.errors %}
+                <div class="text-danger small">{{ item_form.product.errors }}</div>
+              {% endif %}
+            </td>
+            <td>
+              {{ item_form.quantity }}
+              {% if item_form.quantity.errors %}
+                <div class="text-danger small">{{ item_form.quantity.errors }}</div>
+              {% endif %}
+            </td>
+            <td class="text-center">
+              {% if item_form.instance.pk %}
+                <label class="text-muted small d-block">
+                  {{ item_form.DELETE }} حذف
+                </label>
+              {% else %}
+                <button type="button" class="btn btn-sm btn-light-white text-danger remove-row">
+                  <i class="bi bi-trash"></i>
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'core:inout_list' %}" class="btn btn-light-white">انصراف</a>
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-save"></i> ذخیره پیش‌نویس
+    </button>
+  </div>
+</form>
+
+<template id="emptyFormTemplate">
+  <tr class="formset-row">
+    <td>{{ formset.empty_form.product }}</td>
+    <td>{{ formset.empty_form.quantity }}</td>
+    <td class="text-center">
+      <button type="button" class="btn btn-sm btn-light-white text-danger remove-row">
+        <i class="bi bi-trash"></i>
+      </button>
+    </td>
+  </tr>
+</template>
+
+<script>
+  (function () {
+    const body = document.getElementById('formsetBody');
+    const totalForms = document.getElementById('id_{{ formset.prefix }}-TOTAL_FORMS');
+    const emptyTpl = document.getElementById('emptyFormTemplate');
+    const addBtn = document.getElementById('addItemBtn');
+
+    function addRow() {
+      const index = parseInt(totalForms.value, 10);
+      const html = emptyTpl.innerHTML.replace(/__prefix__/g, index);
+      body.insertAdjacentHTML('beforeend', html);
+      totalForms.value = index + 1;
+    }
+
+    function removeRow(btn) {
+      const row = btn.closest('tr');
+      row.remove();
+    }
+
+    if (addBtn) addBtn.addEventListener('click', addRow);
+
+    body.addEventListener('click', function (e) {
+      if (e.target.closest('.remove-row')) {
+        removeRow(e.target.closest('.remove-row'));
+      }
+    });
+  })();
+</script>

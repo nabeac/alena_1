@@ -1,0 +1,131 @@
+{% extends 'core/base_core.html' %}
+{% block title %}ایمپورت محصولات | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-upload text-primary"></i> ایمپورت محصولات از اکسل
+  </h1>
+  <a href="{% url 'core:product_list' %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت به محصولات
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-file-earmark-excel"></i> آپلود فایل
+      </div>
+
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="mb-3">
+          <label class="form-label">فایل اکسل (xlsx)</label>
+          <input type="file" name="file" accept=".xlsx,.xlsm" class="form-control" required>
+          {% if filename %}
+            <div class="form-text">فایل انتخاب‌شده: {{ filename }}</div>
+          {% endif %}
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" name="action" value="preview" class="btn btn-primary">
+            <i class="bi bi-eye"></i> پیش‌نمایش
+          </button>
+          {% if preview and preview.error_count == 0 and preview.total > 0 %}
+            <button type="submit" name="action" value="confirm" class="btn btn-success"
+                    onclick="return confirm('{{ preview.valid_count }} محصول ذخیره شود؟');">
+              <i class="bi bi-check2-circle"></i> تأیید و ذخیره ({{ preview.valid_count }})
+            </button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    {% if preview %}
+      <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div class="section-title mb-0">
+            <i class="bi bi-list-check"></i> نتیجه اعتبارسنجی
+          </div>
+          <div>
+            <span class="badge-stock bg-primary bg-opacity-10 text-primary">{{ preview.total }} ردیف</span>
+            <span class="badge-stock bg-success bg-opacity-10 text-success">{{ preview.valid_count }} معتبر</span>
+            {% if preview.error_count %}
+              <span class="badge-stock bg-danger bg-opacity-10 text-danger">{{ preview.error_count }} خطا</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>ردیف</th>
+                <th>نام</th>
+                <th>کد</th>
+                <th>دسته</th>
+                <th>واحد</th>
+                <th>حداقل</th>
+                <th>وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in preview.rows %}
+                <tr class="{% if not row.is_valid %}table-danger{% endif %}">
+                  <td class="fw-bold text-muted">{{ row.row_number }}</td>
+                  <td>{{ row.data.name|default:"—" }}</td>
+                  <td class="small text-muted">{{ row.data.code|default:"(خودکار)" }}</td>
+                  <td class="small">{{ row.data.category|default:"—" }}</td>
+                  <td class="small">{{ row.data.unit|default:"—" }}</td>
+                  <td class="small">{{ row.data.min_stock|default:"—" }}</td>
+                  <td>
+                    {% if row.is_valid %}
+                      <span class="badge-stock bg-success bg-opacity-10 text-success">معتبر</span>
+                    {% else %}
+                      <ul class="mb-0 ps-3 text-danger small">
+                        {% for err in row.errors %}<li>{{ err }}</li>{% endfor %}
+                      </ul>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-4">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-info-circle"></i> راهنما
+      </div>
+      <p class="small text-muted mb-2">ردیف اول فایل باید شامل این ستون‌ها باشد:</p>
+      <ul class="small mb-0">
+        <li><code>name</code> — نام محصول (اجباری)</li>
+        <li><code>category</code> — عنوان دقیق دسته‌بندی (اجباری)</li>
+        <li><code>unit</code> — نماد واحد (اجباری)</li>
+        <li><code>min_stock</code> — حداقل موجودی (اجباری)</li>
+        <li><code>code</code> — کد محصول (اختیاری)</li>
+        <li><code>barcode</code> — بارکد (اختیاری)</li>
+        <li><code>description</code> — توضیحات (اختیاری)</li>
+      </ul>
+    </div>
+
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-exclamation-triangle text-warning"></i> نکات مهم
+      </div>
+      <ul class="small text-muted mb-0">
+        <li class="mb-2">ابتدا از دکمه «پیش‌نمایش» استفاده کنید.</li>
+        <li class="mb-2">اگر خطایی بود، فایل را اصلاح و دوباره آپلود کنید.</li>
+        <li class="mb-2">فقط وقتی همه‌ی ردیف‌ها معتبر باشند، ذخیره انجام می‌شود.</li>
+        <li>دسته‌بندی و واحد باید از قبل در سیستم وجود داشته باشند.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'core/base_core.html' %}
+{% block title %}ورود / خروج | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-arrow-down-up text-primary"></i> اسناد ورود / خروج
+  </h1>
+  <a href="{% url 'core:inout_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> سند جدید
+  </a>
+</div>
+
+<div class="section-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>نوع</th>
+          <th>بخش</th>
+          <th>تعداد آیتم</th>
+          <th>وضعیت</th>
+          <th>تاریخ</th>
+          <th class="text-end">عملیات</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+          <tr>
+            <td class="fw-bold text-muted">#{{ doc.id }}</td>
+            <td>
+              {% if doc.document_type == 'in' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">
+                  <i class="bi bi-arrow-down-circle"></i> ورود
+                </span>
+              {% else %}
+                <span class="badge-stock bg-danger bg-opacity-10 text-danger">
+                  <i class="bi bi-arrow-up-circle"></i> خروج
+                </span>
+              {% endif %}
+            </td>
+            <td>{{ doc.warehouse_section }}</td>
+            <td>{{ doc.items.count }}</td>
+            <td>
+              {% if doc.status == 'd' %}
+                <span class="badge-stock bg-warning bg-opacity-10 text-warning">پیش‌نویس</span>
+              {% elif doc.status == 'p' %}
+                <span class="badge-stock bg-success bg-opacity-10 text-success">ثبت‌شده</span>
+              {% else %}
+                <span class="badge-stock bg-secondary bg-opacity-10 text-secondary">لغو شده</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ doc.created|date:"Y/m/d H:i" }}</td>
+            <td class="text-end">
+              <a href="{% url 'core:inout_detail' doc.id %}" class="btn btn-sm btn-light-white" title="جزئیات">
+                <i class="bi bi-eye"></i>
+              </a>
+              {% if doc.status == 'd' %}
+                <a href="{% url 'core:inout_update' doc.id %}" class="btn btn-sm btn-light-white" title="ویرایش">
+                  <i class="bi bi-pencil"></i>
+                </a>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="text-center text-muted py-5">
+              <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+              هنوز سندی ثبت نشده است.
+              <a href="{% url 'core:inout_create' %}">اولین سند را بساز</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends 'core/base_core.html' %}
+{% block title %}ویرایش انتقال | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-pencil-square text-primary"></i> ویرایش انتقال #{{ document.id }}
+  </h1>
+  <a href="{% url 'core:transfer_detail' document.id %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت
+  </a>
+</div>
+
+<div class="section-card">
+  {% include 'core/stock_templates/transfer/_form.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'core/base_core.html' %}
+{% block title %}ویرایش بخش | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-pencil-square text-primary"></i>
+    ویرایش بخش «{{ section.name }}»
+  </h1>
+  <a href="{% url 'core:warehouse_section_list' section.warehouse_id %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت
+  </a>
+</div>
+
+<div class="row">
+  <div class="col-lg-7">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-grid-3x3-gap"></i> مشخصات بخش
+      </div>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+          {% include 'core/inc/form_field.html' with field=field %}
+        {% endfor %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div class="form-actions">
+          <a href="{% url 'core:warehouse_section_list' section.warehouse_id %}" class="btn btn-light-white">انصراف</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> ذخیره تغییرات
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <form method="post" action="{% url 'core:warehouse_section_delete' section.id %}"
+          onsubmit="return confirm('این بخش حذف شود؟');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-outline-danger btn-sm">
+        <i class="bi bi-trash"></i> حذف این بخش
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

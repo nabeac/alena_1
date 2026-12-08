@@ -1,0 +1,117 @@
+{% extends 'core/base_core.html' %}
+{% block title %}موجودی {{ product.name }} | NabWare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">
+    <i class="bi bi-box text-primary"></i> موجودی «{{ product.name }}»
+  </h1>
+  <a href="{% url 'core:inventory_list' %}" class="btn btn-light-white">
+    <i class="bi bi-arrow-right"></i> بازگشت
+  </a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">موجودی کل</div>
+        <div class="stat-value">{{ total }} <small class="text-muted fs-6">{{ product.unit.name }}</small></div>
+      </div>
+      <div class="stat-icon blue"><i class="bi bi-clipboard-data"></i></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">حداقل موجودی</div>
+        <div class="stat-value">{{ product.min_stock }} <small class="text-muted fs-6">{{ product.unit.name }}</small></div>
+      </div>
+      <div class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div>
+        <div class="stat-label">تعداد بخش</div>
+        <div class="stat-value">{{ sections|length }}</div>
+      </div>
+      <div class="stat-icon green"><i class="bi bi-grid-3x3-gap"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-list-ul"></i> موجودی در بخش‌ها
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr>
+              <th>انبار</th>
+              <th>بخش</th>
+              <th>موجودی</th>
+              <th>وضعیت</th>
+              <th class="text-end">تاریخچه</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for inv in sections %}
+              <tr>
+                <td>{{ inv.warehouse_section.warehouse.name }}</td>
+                <td>{{ inv.warehouse_section.name }}</td>
+                <td class="fw-bold">{{ inv.quantity }} <small class="text-muted">{{ product.unit.name }}</small></td>
+                <td>
+                  {% if inv.status == 'in' %}
+                    <span class="badge-stock bg-success bg-opacity-10 text-success">موجود</span>
+                  {% elif inv.status == 'low' %}
+                    <span class="badge-stock bg-warning bg-opacity-10 text-warning">موجودی کم</span>
+                  {% else %}
+                    <span class="badge-stock bg-danger bg-opacity-10 text-danger">ناموجود</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  <a href="{% url 'core:report_product_movement' product.id %}" class="btn btn-sm btn-light-white">
+                    <i class="bi bi-clock-history"></i> گردش
+                  </a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="5" class="text-center text-muted py-4">
+                  این محصول هنوز در هیچ بخشی موجودی ندارد.
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="section-card">
+      <div class="section-title">
+        <i class="bi bi-info-circle"></i> مشخصات محصول
+      </div>
+      <dl class="row mb-0">
+        <dt class="col-5 text-muted small">کد</dt>
+        <dd class="col-7">{{ product.code }}</dd>
+        <dt class="col-5 text-muted small">دسته‌بندی</dt>
+        <dd class="col-7">{{ product.category.title }}</dd>
+        <dt class="col-5 text-muted small">واحد</dt>
+        <dd class="col-7">{{ product.unit.name }}</dd>
+        <dt class="col-5 text-muted small">بارکد</dt>
+        <dd class="col-7 mb-0">{{ product.barcode|default:"—" }}</dd>
+      </dl>
+      {% if product.description %}
+        <hr>
+        <p class="text-muted small mb-0">{{ product.description }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
